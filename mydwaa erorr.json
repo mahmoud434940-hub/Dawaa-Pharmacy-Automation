@@ -1,0 +1,897 @@
+{
+  "name": "mydwaa erorr",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1408,
+        -672
+      ],
+      "id": "c5e9993a-faf4-416d-a1b0-a922fce43dab",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "const ex = $json.execution || {};\nconst e = ex.error || {};\nconst msg = String(e.message || 'Unknown error');\nconst node = ex.lastNodeExecuted || e.node?.name || 'unknown';\n\nlet type = 'unknown', severity = 'medium';\nif (/401|403|unauthorized|forbidden|credential|token|invalid_grant/i.test(msg)) {\n  type = 'auth'; severity = 'high';\n} else if (/429|rate limit|quota/i.test(msg)) {\n  type = 'rate_limit'; severity = 'low';\n} else if (/ECONNREFUSED|ETIMEDOUT|ENOTFOUND|timeout|\\b5\\d\\d\\b/i.test(msg)) {\n  type = 'network'; severity = 'medium';\n} else if (/not a function|undefined|cannot read|is not defined/i.test(msg)) {\n  type = 'data_or_code'; severity = 'medium';\n} else if (/sheet|range|spreadsheet/i.test(msg)) {\n  type = 'google_sheets'; severity = 'medium';\n}\n\nreturn [{\n  json: {\n    time: DateTime.now().setZone('Africa/Cairo').toFormat('yyyy-MM-dd HH:mm:ss'),\n    workflow: $json.workflow?.name || '',\n    node,\n    type,\n    severity,\n    message: msg.slice(0, 500),\n    execution_id: ex.id || '',\n    execution_url: ex.url || ''\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1184,
+        -672
+      ],
+      "id": "4c24ada2-1374-4351-b4c5-3348ecec38f8",
+      "name": "Classify Error"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_CHATID",
+        "text": "=🚨 خطأ في الـ Workflow | Workflow Error 📍 Workflow: {{ $('Classify Error').first().json.workflow }} 🔧 Node: {{ $('Classify Error').first().json.node }} 🏷 Type: {{ $('Classify Error').first().json.type }} ({{ $('Classify Error').first().json.severity }}) 💬 {{ $('Classify Error').first().json.message }} 🔗 {{ $('Classify Error').first().json.execution_url }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -736,
+        -672
+      ],
+      "id": "9de14b5f-904b-43c1-9df1-7a7a81bb7a64",
+      "name": "Alert Team",
+      "webhookId": "ac2bb404-0822-4c37-9898-b3b9f55dec2b"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "list",
+          "cachedResultName": "Dawaa Pharmacy Data"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 115702444,
+          "mode": "list",
+          "cachedResultName": "الورقة3"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "time": "={{ $json.time }}",
+            "workflow": "={{ $json.workflow }}",
+            "node": "={{ $json.node }}",
+            "type": "={{ $json.type }}",
+            "message": "={{ $json.message }}",
+            "execution_url": "={{ $json.execution_url }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "time",
+              "displayName": "time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "node",
+              "displayName": "node",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "type",
+              "displayName": "type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "execution_url",
+              "displayName": "execution_url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -960,
+        -672
+      ],
+      "id": "d3f574a7-74da-42a3-8d5e-c3f0155b2f5d",
+      "name": "Log Error"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "947798d1-1a84-45eb-8192-74cca8921336",
+              "leftValue": "={{ $('Classify Error').first().json.severity }}",
+              "rightValue": "high",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -512,
+        -672
+      ],
+      "id": "a8a1eb0d-5a94-405a-a6de-799b7972810f",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_SENDTO",
+        "subject": "=🚨 Critical error: {{ $('Classify Error').first().json.node }}",
+        "message": "={{ $('Classify Error').first().json.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -272,
+        -864
+      ],
+      "id": "d045f488-555e-4702-9a53-bd64dc3917cd",
+      "name": "Send a message",
+      "webhookId": "84507bbc-366e-4c8f-95a6-0d2da2b024d7"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1392,
+        -336
+      ],
+      "id": "ef6f6499-862a-4e83-9162-4aed32082b06",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "list",
+          "cachedResultName": "Dawaa Pharmacy Data"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 319298621,
+          "mode": "list",
+          "cachedResultName": "الورقة2"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1168,
+        -336
+      ],
+      "id": "6c0cceac-9410-4f8a-9c20-79971d1631d3",
+      "name": "Read Reservations"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "list",
+          "cachedResultName": "Dawaa Pharmacy Data"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "الورقة1"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -944,
+        -336
+      ],
+      "id": "dbfb27bf-2a05-43db-8e8c-9f0fd1ff72bd",
+      "name": "Read Catalog",
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = DateTime.now().setZone('Africa/Cairo');\n\nconst expired = $('Read Reservations').all()\n  .map(i => i.json)\n  .filter(r =>\n    r.status === 'reserved' &&\n    r.expires_at &&\n    DateTime.fromFormat(String(r.expires_at), 'yyyy-MM-dd HH:mm', { zone: 'Africa/Cairo' }) <= now\n  );\n\nreturn expired.map(r => ({ json: { ...r, status: 'expired' } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        -336
+      ],
+      "id": "24947a1f-cbbe-46f1-827b-310feebd76f0",
+      "name": "Expired Lines",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "list",
+          "cachedResultName": "Dawaa Pharmacy Data"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 319298621,
+          "mode": "list",
+          "cachedResultName": "الورقة2"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "res_id": "={{ $json.res_id }}.",
+            "status": "expired"
+          },
+          "matchingColumns": [
+            "res_id"
+          ],
+          "schema": [
+            {
+              "id": "res_id",
+              "displayName": "res_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "customer_id",
+              "displayName": "customer_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "wa_phone_id",
+              "displayName": "wa_phone_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "customer_name",
+              "displayName": "customer_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "sku",
+              "displayName": "sku",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "qty",
+              "displayName": "qty",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "total_egp",
+              "displayName": "total_egp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "expires_at",
+              "displayName": "expires_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "pharmacist",
+              "displayName": "pharmacist",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "note",
+              "displayName": "note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -496,
+        -336
+      ],
+      "id": "8a27b67d-ae83-4149-a6e3-f0fbd106960b",
+      "name": "Mark Expired"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "YOUR_PHONENUMBERID",
+        "recipientPhoneNumber": "={{ String($('Expired Lines').item.json.customer_id) }}",
+        "textBody": "=⏰ انتهت مدة حجز {{ $('Expired Lines').item.json.name }} يا {{ $('Expired Lines').item.json.customer_name }}. لو لسه محتاجه ابعتلنا الطلب تاني.  ⏰ Your reservation for {{ $('Expired Lines').item.json.name }} has expired, {{ $('Expired Lines').item.json.customer_name }}. Send your request again if you still need it.",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        -272,
+        -336
+      ],
+      "id": "6f185260-39e4-4447-84e1-0b160c433e25",
+      "name": "Tell Customer: Expired",
+      "webhookId": "36a16f11-c276-44b5-8024-e8a9dc85f89e",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = DateTime.now().setZone('Africa/Cairo');\n\nconst expired = $('Read Reservations').all()\n  .map(i => i.json)\n  .filter(r =>\n    r.status === 'reserved' &&\n    r.sku &&\n    r.expires_at &&\n    DateTime.fromFormat(String(r.expires_at), 'yyyy-MM-dd HH:mm', { zone: 'Africa/Cairo' }) <= now\n  );\n\nconst add = {};\nexpired.forEach(r => { add[r.sku] = (add[r.sku] || 0) + (Number(r.qty) || 0); });\n\nconst cat = $input.all().map(i => i.json).filter(p => p.sku);\n\nreturn cat\n  .filter(p => add[p.sku])\n  .map(p => ({ json: { sku: p.sku, stock: (Number(p.stock) || 0) + add[p.sku] } }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -720,
+        -112
+      ],
+      "id": "583fbd83-bdf4-49a1-b7e1-211e4b130731",
+      "name": "Restock Totals"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "list",
+          "cachedResultName": "Dawaa Pharmacy Data"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "الورقة1"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "sku": "={{ $json.sku }}",
+            "stock": "={{ $json.stock }}"
+          },
+          "matchingColumns": [
+            "sku"
+          ],
+          "schema": [
+            {
+              "id": "sku",
+              "displayName": "sku",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "active_ingredient",
+              "displayName": "active_ingredient",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "strength",
+              "displayName": "strength",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "form",
+              "displayName": "form",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "price_egp",
+              "displayName": "price_egp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "stock",
+              "displayName": "stock",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reorder_level",
+              "displayName": "reorder_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "controlled",
+              "displayName": "controlled",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -496,
+        -112
+      ],
+      "id": "500d1165-d6dc-49f8-a40b-b85ab1d8f04b",
+      "name": "Update row in sheet"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 22
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1408,
+        224
+      ],
+      "id": "53713bf6-5ddd-45c2-8bf1-96ee9dfaf206",
+      "name": "Schedule Trigger1"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_ID",
+          "mode": "list",
+          "cachedResultName": "Dawaa Pharmacy Data"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "الورقة1"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1184,
+        224
+      ],
+      "id": "a4deefb6-71fa-435f-9c9e-a7876a59967e",
+      "name": "Read Stock"
+    },
+    {
+      "parameters": {
+        "jsCode": "const low = $input.all()\n  .map(i => i.json)\n  .filter(p => p.sku && Number(p.stock) <= Number(p.reorder_level));\n\nif (!low.length) return [];\n\nconst list = low\n  .map(p => `• ${p.name} ${p.strength} (${p.sku}): ${p.stock} / حد الطلب | reorder at ${p.reorder_level}`)\n  .join('\\n');\n\nreturn [{\n  json: {\n    count: low.length,\n    subject: `📦 ${low.length} أصناف قربت تخلص | Low stock alert`,\n    message: `الأصناف التالية وصلت لحد إعادة الطلب:\\nThe following items reached reorder level:\\n\\n${list}`\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -960,
+        224
+      ],
+      "id": "a392316a-db78-420c-8f00-331e7d9fcca3",
+      "name": "Find Low Stock"
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_SENDTO",
+        "subject": "={{ $json.subject }}",
+        "message": "={{ $json.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -688,
+        64
+      ],
+      "id": "2856c296-b6ef-46f4-979b-ff5004608465",
+      "name": "Send a message1",
+      "webhookId": "35d420f8-c984-49a9-bb9d-a1f45668dca0"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_CHATID",
+        "text": "={{ $json.subject }}\\n\\n{{ $json.message }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -688,
+        336
+      ],
+      "id": "fb765f72-a3e0-48be-927c-08034f356baf",
+      "name": "Send a text message",
+      "webhookId": "892aa494-d619-4627-9a1a-f1e06149a9ee"
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Classify Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify Error": {
+      "main": [
+        [
+          {
+            "node": "Log Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Error": {
+      "main": [
+        [
+          {
+            "node": "Alert Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert Team": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Reservations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Reservations": {
+      "main": [
+        [
+          {
+            "node": "Read Catalog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Catalog": {
+      "main": [
+        [
+          {
+            "node": "Expired Lines",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Restock Totals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expired Lines": {
+      "main": [
+        [
+          {
+            "node": "Mark Expired",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Expired": {
+      "main": [
+        [
+          {
+            "node": "Tell Customer: Expired",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tell Customer: Expired": {
+      "main": [
+        []
+      ]
+    },
+    "Restock Totals": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger1": {
+      "main": [
+        [
+          {
+            "node": "Read Stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Stock": {
+      "main": [
+        [
+          {
+            "node": "Find Low Stock",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Low Stock": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "nodeGroups": []
+}

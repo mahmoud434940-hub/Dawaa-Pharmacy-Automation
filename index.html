@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dawaa Pharmacy Assistant</title>
+<style>
+:root{--bg:#f2f6f4;--card:#fff;--ink:#12221b;--muted:#5b6f64;--line:#d3ddd7;--acc:#0e8f69;--accink:#fff;--pill:#dcebe3;--phone:#0b3b2e;--meb:#d4efe0;--botb:#e9eeeb;--inp:#fff;--warn:#c0392b;--sh:#fff}
+:root[data-theme=dark]{--bg:#0a1914;--card:#0f241d;--ink:#e9f3ee;--muted:#8fa89c;--line:#1f3a30;--acc:#1fbf8f;--accink:#04251a;--pill:#1b3a2f;--phone:#0b3b2e;--meb:#1b5e48;--botb:#14342a;--inp:#0a1914;--warn:#ff6b5e;--sh:#0f241d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.w{max-width:1020px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;gap:6px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:800;font-size:1.25rem;text-decoration:none;color:var(--ink)}
+.logo i{width:30px;height:30px;border-radius:8px;background:var(--acc);display:grid;place-items:center;color:var(--accink);font-style:normal;font-size:1.2rem;line-height:1}
+.logo small{color:var(--acc);font-weight:500}
+nav a{color:var(--muted);text-decoration:none;padding:7px 14px;border-radius:999px;font-size:.9rem;font-weight:600}
+nav a:hover{color:var(--ink)}nav a.on{background:var(--pill);color:var(--ink)}
+.tt{background:none;border:0;color:var(--muted);font-size:1.2rem;cursor:pointer;padding:6px 10px;border-radius:999px}
+:is(a,button,input):focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.v{display:none;padding:48px 0 64px}.v.on{display:block}
+.eb{font:.72rem ui-monospace,Menlo,monospace;letter-spacing:.14em;color:var(--muted);margin:0 0 10px}
+h1{font-size:2.3rem;line-height:1.15;margin:0 0 12px;letter-spacing:-.02em;font-weight:800}
+h2{font-size:1.3rem;margin:44px 0 6px}
+p{max-width:66ch;margin:0 0 12px}.mu{color:var(--muted)}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.ghost{background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer;font-size:.85rem}
+.btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.btn{display:inline-block;padding:11px 20px;border-radius:10px;text-decoration:none;border:2px solid var(--acc);background:var(--acc);color:var(--accink);font-weight:700}
+.btn.o{background:none;color:var(--acc)}.btn.t{background:none;border-color:#4aa8ee;color:#4aa8ee}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:10px 14px;font-size:.9rem;margin:16px 0}
+.demo{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:18px;margin-top:22px;align-items:start}
+@media(max-width:900px){.demo{grid-template-columns:1fr}}
+.phone{border:3px solid #e6efea;border-radius:26px;overflow:hidden;background:var(--bg);height:470px;display:flex;flex-direction:column}
+.ph{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--phone);color:#fff}
+.ph i{width:34px;height:34px;border-radius:50%;background:#fff;color:var(--phone);display:grid;place-items:center;font-style:normal;font-weight:800}
+.ph b{display:block;line-height:1.2}.ph small{opacity:.75;font-size:.75rem}
+.msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:88%;padding:8px 11px;border-radius:10px;font-size:.88rem;white-space:pre-line}
+.b small{display:block;text-align:right;opacity:.6;font-size:.68rem}
+.bot{background:var(--botb);align-self:flex-start}.me{background:var(--meb);align-self:flex-end}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 12px}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:4px 12px;font-size:.78rem;cursor:pointer}
+form{display:flex;gap:8px;padding:8px 12px 12px}
+form input{flex:1;min-width:0;padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.88rem}
+form button{width:38px;height:38px;border-radius:50%;border:0;background:var(--acc);color:var(--accink);font-weight:800;cursor:pointer}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;height:470px;display:flex;flex-direction:column;overflow:hidden}
+.panel .hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);font-weight:700}
+.badge{font:.7rem ui-monospace,Menlo,monospace;background:var(--pill);color:var(--muted);padding:2px 8px;border-radius:6px;font-weight:400}
+.row{font:.76rem/1.5 ui-monospace,Menlo,monospace;padding:5px 0;display:flex;flex-direction:column}
+.row b{color:var(--acc)}.row span{color:var(--muted)}
+.empty{font:.8rem ui-monospace,Menlo,monospace;color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-top:1px solid var(--line)}
+.acts button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:6px;padding:4px 8px;font-size:.75rem;cursor:pointer}
+.tgp{border-radius:14px;overflow:hidden;height:470px;display:flex;flex-direction:column;background:linear-gradient(#1f62ad,#0d2547);color:#fff}
+.tgp .hd{background:#4aa8ee;padding:14px 16px;display:flex;align-items:center;gap:10px}
+.tgp .hd i{width:34px;height:34px;border-radius:50%;background:#7bbff4;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:.8rem}
+.tgp .hd b{display:block;line-height:1.2}.tgp .hd small{opacity:.85;font-size:.75rem}
+.tgp .b{background:#0d2547;align-self:stretch;max-width:100%;border:1px solid #1c3f6e}
+.tgp .b::before{content:"Dawaa Bot";display:block;color:#7cc4ff;font-weight:700;font-size:.74rem}
+.dec{display:flex;gap:6px;margin-top:8px}
+.dec button{border:0;border-radius:6px;padding:5px 12px;color:#fff;font-weight:700;cursor:pointer}
+.dec .y{background:#1f9d6b}.dec .n{background:#c0392b}
+.sheet{margin-top:22px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tabs{display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
+.tabs em{font-style:normal;color:var(--muted);font-size:.84rem;margin-right:auto}
+.tabs strong{display:flex;align-items:center;gap:8px}.tabs strong i{width:14px;height:14px;border-radius:3px;background:var(--acc)}
+.tabs button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;padding:4px 14px;font-size:.82rem;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#e9f3ee;color:#0a1914;border-color:#e9f3ee}
+:root:not([data-theme=dark]) .tabs button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tw{overflow-x:auto;max-height:340px}table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:.68rem ui-monospace,Menlo,monospace;letter-spacing:.08em;color:var(--muted);font-weight:400}
+table.cat td:first-child{font:.78rem ui-monospace,Menlo,monospace}table.cat td:nth-child(2){font-weight:700}
+td input{width:66px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--inp);color:var(--ink);font:inherit}
+td input.low{color:var(--warn);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:.92rem}
+.card b{display:block;margin-bottom:2px}.card span{color:var(--muted)}
+.files a{display:block;margin:6px 0;color:var(--acc);font-weight:600}
+footer{border-top:1px solid var(--line);padding:22px 0;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body>
+<header><div class="w">
+ <a class="logo" href="#home"><i>+</i>Dawaa <small>دواء</small></a>
+ <nav aria-label="Pages"><a href="#home" data-n="home">Home</a><a href="#counter" data-n="counter">Live counter</a><a href="#office" data-n="office">Back office</a><a href="#workflows" data-n="workflows">Workflows</a></nav>
+ <button class="tt" id="theme" aria-label="Switch light or dark theme">☾</button>
+</div></header>
+
+<main class="w">
+<section class="v" id="v-home">
+ <p class="eb">PHARMACY RESERVATIONS ON WHATSAPP</p>
+ <h1>Dawaa Pharmacy Assistant</h1>
+ <p class="mu" style="font-size:1.1rem">Customers reserve medicines on WhatsApp, in Arabic or English, by text or a photo of the prescription. The pharmacist approves each request on Telegram. Built with n8n.</p>
+ <div class="btns"><a class="btn" href="#counter">Try the live counter</a><a class="btn o" href="https://wa.me/201143494066" target="_blank" rel="noopener">Message on WhatsApp</a><a class="btn t" href="https://t.me/SaydalyAI_bot" target="_blank" rel="noopener">Open on Telegram</a></div>
+ <p class="note" style="margin-top:28px">This site runs a simulation with sample data, so it works even when my computer is off. The real system runs the same steps in n8n with WhatsApp, Telegram and Google Sheets. It is a demo and gives no medical advice.</p>
+ <div class="grid">
+  <div class="card"><b>Customer</b><span>Sends a medicine name or a prescription photo on WhatsApp.</span></div>
+  <div class="card"><b>Pharmacist</b><span>Approves or rejects with one tap on Telegram.</span></div>
+  <div class="card"><b>Stock</b><span>Google Sheets is updated automatically, and unclaimed reservations expire after 2 hours.</span></div>
+ </div>
+</section>
+
+<section class="v" id="v-counter">
+ <div class="top"><div><p class="eb">DAWAA · REQUESTS &amp; RESERVATIONS</p><h1>The live counter</h1>
+ <p class="mu">You are the customer on the left and the pharmacist on the right. The middle shows the workflow running node by node. Try a typo (“Panadool”), an out-of-stock item (Augmentin) or a prescription photo.</p></div>
+ <button class="ghost" id="rst">Reset demo</button></div>
+ <div class="demo">
+  <div class="phone" aria-label="Customer on WhatsApp"><div class="ph"><i>+</i><div><b>Dawaa Pharmacy</b><small>WhatsApp Business</small></div></div>
+   <div class="msgs" id="chat"></div><div class="chips" id="chips"></div>
+   <form id="f"><input id="q" placeholder="Type a medicine… e.g. Brufen x2" aria-label="Message" autocomplete="off"><button aria-label="Send">➤</button></form></div>
+  <div class="panel" aria-label="Workflow log"><div class="hd">Execution log <span class="badge" id="state">idle</span></div>
+   <div class="msgs" id="log"></div>
+   <div class="acts"><button id="exp">Run expiry check (+2 hours)</button><button id="low">Run 22:00 low-stock alert</button><button id="err">Simulate an error</button></div></div>
+  <div class="tgp" aria-label="Pharmacist on Telegram"><div class="hd"><i>Rx</i><div><b>Dawaa Pharmacists</b><small>Telegram group · bot</small></div></div><div class="msgs" id="tg"></div></div>
+ </div>
+ <div class="sheet"><div class="tabs"><strong><i></i>Dawaa · Google Sheet</strong><em>Edit any stock number to restock.</em><button data-t="cat">Catalog</button><button data-t="res">Reservations</button><button data-t="err">Errors</button></div><div class="tw" id="tbl"></div></div>
+</section>
+
+<section class="v" id="v-office">
+ <p class="eb">WHAT THE PHARMACY SEES</p><h1>Back office</h1>
+ <p class="mu">Everything the pharmacist works with, with no extra software to learn.</p>
+ <div class="grid">
+  <div class="card"><b>Telegram group</b><span>Each request arrives with the items, quantities and Approve and Reject buttons.</span></div>
+  <div class="card"><b>Google Sheet</b><span>Catalog and stock, every reservation with its status, and an Errors tab.</span></div>
+  <div class="card"><b>Daily low-stock alert</b><span>At 22:00 a message lists the medicines that are at or below their reorder level.</span></div>
+  <div class="card"><b>Error alerts</b><span>If any workflow fails, the failure is logged and the pharmacists are told.</span></div>
+ </div>
+ <div class="btns"><a class="btn" href="#counter">See it in the live counter</a></div>
+</section>
+
+<section class="v" id="v-workflows">
+ <p class="eb">BUILT WITH n8n</p><h1>The workflows</h1>
+ <div class="grid">
+  <div class="card"><b>Requests</b><span>WhatsApp trigger. Gemini reads text or a prescription photo and each item is matched to the catalog.</span></div>
+  <div class="card"><b>Pharmacist approval</b><span>Telegram buttons approve or reject. Approval deducts the stock and confirms to the customer.</span></div>
+  <div class="card"><b>Expiry, every 15 minutes</b><span>Reservations older than 2 hours are cancelled and their stock is returned.</span></div>
+  <div class="card"><b>Low-stock alert, 22:00</b><span>A daily Telegram message with the medicines that need restocking.</span></div>
+  <div class="card"><b>Error handler</b><span>Writes every failure to the Errors sheet and alerts the pharmacists.</span></div>
+ </div>
+ <h2>Download</h2>
+ <p class="mu">Cleaned copies with credentials and IDs removed. Import them into your own n8n and connect your own accounts.</p>
+ <div class="files"><a href="dawaa-main.json" download>dawaa-main.json</a><a href="dawaa-error-handler.json" download>dawaa-error-handler.json</a></div>
+ <p class="mu" style="margin-top:20px">Stack: n8n, Gemini, WhatsApp Business, Telegram, Google Sheets, Docker and ngrok.</p>
+</section>
+</main>
+<footer><div class="w">Built by Mahmoud Ahmed.</div></footer>
+<script>
+const CAT=[{sku:'P101',name:'Panadol',ing:'paracetamol',str:'500mg',price:45,stock:40,re:15,ctl:'no'},{sku:'K201',name:'Cataflam',ing:'diclofenac potassium',str:'50mg',price:70,stock:12,re:10,ctl:'no'},{sku:'A301',name:'Augmentin',ing:'amoxicillin/clavulanate',str:'1g',price:135,stock:0,re:8,ctl:'no'},{sku:'B401',name:'Brufen',ing:'ibuprofen',str:'400mg',price:36,stock:25,re:10,ctl:'no'},{sku:'N501',name:'Antinal',ing:'nifuroxazide',str:'200mg',price:28,stock:30,re:10,ctl:'no'},{sku:'C601',name:'Congestal',ing:'paracetamol + pseudoephedrine',str:'tablet',price:32,stock:4,re:10,ctl:'no'}];
+const AR={'بانادول':'Panadol','كتافلام':'Cataflam','اوجمنتين':'Augmentin','أوجمنتين':'Augmentin','بروفين':'Brufen','انتينال':'Antinal','أنتينال':'Antinal','كونجستال':'Congestal'};
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const hhmm=m=>{m%=1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const lst=a=>a.map(i=>i.c.name+' ×'+i.q).join(', ');
+let S,tab='cat';
+function init(){S={clock:810,seq:1,stock:{},res:[],err:[],pend:{},busy:false};CAT.forEach(c=>S.stock[c.sku]=c.stock);
+ ['#chat','#tg','#log'].forEach(s=>$(s).replaceChildren());
+ bot('Hello! Send the medicine name (e.g. Panadol 500 x2) or a photo of the prescription. / ابعت اسم الدوا أو صورة الروشتة.');
+ tgm('Requests that need a pharmacist will appear here with Approve and Reject buttons.');
+ $('#log').append(el('div','empty','Send a WhatsApp message to start an execution.'));$('#state').textContent='idle';render()}
+function bub(box,cls,text){const d=el('div','b '+cls),p=el('div',null,text);p.dir='auto';d.append(p,el('small',null,hhmm(S.clock)));$(box).append(d);$(box).scrollTop=1e9;return d}
+const me=t=>bub('#chat','me',t),bot=t=>bub('#chat','bot',t),tgm=t=>bub('#tg','bot',t);
+async function step(n,d){const r=el('div','row');r.append(el('b',null,n),el('span',null,d));$('#log').append(r);$('#log').scrollTop=1e9;await sleep(420)}
+async function run(fn,keep){if(S.busy)return;S.busy=true;$('#state').textContent='running';if(!keep)$('#log').replaceChildren();await fn();S.busy=false;$('#state').textContent='idle';render()}
+function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return m[b.length]}
+function med(part){for(const t of part.toLowerCase().split(/[^a-z\u0600-\u06ff]+/).filter(Boolean)){if(AR[t])return CAT.find(c=>c.name==AR[t]);if(t.length>=4){const c=CAT.find(c=>lev(t,c.name.toLowerCase())<=2);if(c)return c}}}
+function qty(p){p=p.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));const m=p.match(/(?:x|×)\s*(\d+)|(\d+)\s*(?:x|×|box|boxes|علب|علبة)/i);return m?+(m[1]||m[2]):/علبتين/.test(p)?2:1}
+const parse=t=>t.split(/[,،+\n]|\band\b|\sو\s/i).map(p=>{const c=med(p);return c&&{c,q:qty(p)}}).filter(Boolean);
+async function send(text,photo){await run(async()=>{
+ me(photo?'📷 prescription.jpg':text);
+ await step('WhatsApp Trigger','message received');
+ await step(photo?'Gemini (vision)':'Gemini','extract medicines and quantities');
+ const items=parse(text);
+ await step('Match catalog','Google Sheets: '+(items.length?lst(items):'no match'));
+ if(!items.length){bot("Sorry, I couldn't find that medicine. Try the exact name, like Panadol 500.");await step('WhatsApp reply','not found');return}
+ const ok=items.filter(i=>S.stock[i.c.sku]>=i.q),out=items.filter(i=>!ok.includes(i));
+ await step('Check stock',ok.length+' available, '+out.length+' unavailable');
+ if(!ok.length){bot(out.map(i=>i.c.name).join(', ')+' is out of stock right now.');await step('WhatsApp reply','out of stock');return}
+ bot('Checking with the pharmacist…'+(out.length?'\nNot available: '+out.map(i=>i.c.name).join(', '):''));
+ const id='R'+String(S.seq++).padStart(3,'0');S.pend[id]=ok;
+ await step('Telegram','ask the pharmacist to decide on '+id);
+ const d=bub('#tg','bot','Request '+id+'\n'+lst(ok)),b=el('div','dec'),y=el('button','y','Approve'),n=el('button','n','Reject');
+ y.onclick=()=>decide(id,true,b);n.onclick=()=>decide(id,false,b);b.append(y,n);d.append(b)})}
+async function decide(id,yes,box){if(!S.pend[id]||S.busy)return;const items=S.pend[id];delete S.pend[id];box.remove();
+ await run(async()=>{
+  await step('Telegram callback',yes?'approved by the pharmacist':'rejected by the pharmacist');
+  if(yes&&items.some(i=>S.stock[i.c.sku]<i.q)){await step('Check stock','changed since the request');bot('Sorry, the stock changed. Please send your request again.');return}
+  if(yes){items.forEach(i=>S.stock[i.c.sku]-=i.q);S.res.push({id,items,st:'reserved',exp:S.clock+120});
+   await step('Google Sheets','stock deducted, reservation saved');
+   bot('Approved ✅ Reserved for 2 hours: '+lst(items)+'. Total '+items.reduce((s,i)=>s+i.c.price*i.q,0)+' EGP.')}
+  else{S.res.push({id,items,st:'rejected',exp:null});await step('Google Sheets','reservation marked rejected');bot("Sorry, the pharmacist couldn't confirm this request. Please call the pharmacy.")}
+  await step('WhatsApp reply','customer notified')},true)}
+$('#exp').onclick=()=>run(async()=>{S.clock+=120;await step('Schedule, every 15 min','demo clock moved forward 2 hours');
+ const x=S.res.filter(r=>r.st=='reserved'&&r.exp<=S.clock);x.forEach(r=>{r.st='expired';r.items.forEach(i=>S.stock[i.c.sku]+=i.q);bot('Your reservation '+r.id+' expired and the items were released.')});
+ await step('Google Sheets',x.length+' reservation(s) expired, stock returned')});
+$('#low').onclick=()=>run(async()=>{await step('Schedule, 22:00','read the catalog');
+ const l=CAT.filter(c=>S.stock[c.sku]<=c.re);await step('Telegram','low-stock report sent');
+ tgm(l.length?'Low stock:\n'+l.map(c=>c.name+': '+S.stock[c.sku]+' left (reorder at '+c.re+')').join('\n'):'All medicines are above their reorder level.')});
+$('#err').onclick=()=>run(async()=>{await step('Dawaa 1 - Requests','Google Sheets node failed');await step('Error Trigger','error handler started');
+ S.err.push({t:hhmm(S.clock),wf:'Dawaa 1 - Requests',node:'Google Sheets',msg:'Quota exceeded (simulated)'});
+ await step('Google Sheets','row added to Errors');tgm('⚠️ Workflow error\nDawaa 1 - Requests\nGoogle Sheets: quota exceeded (simulated)')});
+$('#rst').onclick=init;
+$('#f').onsubmit=e=>{e.preventDefault();const t=$('#q').value.trim();if(t){$('#q').value='';send(t)}};
+[['Panadol 500 x2'],['Panadool'],['٢ علبة بانادول'],['Augmentin'],['Brufen, Cataflam x2']].forEach(([t])=>{const b=el('button',null,t);b.onclick=()=>send(t);$('#chips').append(b)});
+const pb=el('button',null,'📷 Prescription photo');pb.onclick=()=>send('Panadol x2, Brufen x1',true);$('#chips').append(pb);
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+function render(){document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t==tab));
+ const T=el('table'),h=(a)=>{const r=el('tr');a.forEach(x=>r.append(el('th',null,x)));T.append(r)},row=a=>{const r=el('tr');a.forEach(x=>{const c=el('td');x instanceof Node?c.append(x):c.textContent=x;r.append(c)});T.append(r)};
+ if(tab=='cat'){T.className='cat';h(['SKU','NAME','ACTIVE_INGREDIENT','STRENGTH','PRICE_EGP','STOCK','REORDER_LEVEL','CONTROLLED']);CAT.forEach(c=>{const i=el('input');i.type='number';i.min=0;i.value=S.stock[c.sku];i.setAttribute('aria-label','Stock of '+c.name);const f=()=>i.className=S.stock[c.sku]<=c.re?'low':'';f();i.oninput=()=>{S.stock[c.sku]=Math.max(0,+i.value||0);f()};row([c.sku,c.name,c.ing,c.str,c.price,i,c.re,c.ctl])})}
+ if(tab=='res'){h(['ID','ITEMS','STATUS','EXPIRES']);S.res.forEach(r=>row([r.id,lst(r.items),r.st,r.exp?hhmm(r.exp):'-']));if(!S.res.length)row(['No reservations yet. Send a request.','','',''])}
+ if(tab=='err'){h(['TIME','WORKFLOW','NODE','MESSAGE']);S.err.forEach(r=>row([r.t,r.wf,r.node,r.msg]));if(!S.err.length)row(['No errors yet.','','',''])}
+ $('#tbl').replaceChildren(T)}
+$('#theme').onclick=()=>{const d=document.documentElement,dark=d.dataset.theme=='dark';d.dataset.theme=dark?'light':'dark';$('#theme').textContent=dark?'☀':'☾'};
+function view(){const h=(location.hash.slice(1)||'home'),ok=['home','counter','office','workflows'].includes(h)?h:'home';
+ document.querySelectorAll('.v').forEach(s=>s.classList.toggle('on',s.id=='v-'+ok));
+ document.querySelectorAll('[data-n]').forEach(a=>a.classList.toggle('on',a.dataset.n==ok));scrollTo(0,0)}
+addEventListener('hashchange',view);view();init();
+</script>
+</body>
+</html>
